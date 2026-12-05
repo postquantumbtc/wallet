@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Check, Copy, RefreshCw, Wallet } from 'lucide-react';
+import { ArrowRight, Check, Copy, RefreshCw } from 'lucide-react';
 import { bytesToHex } from '@noble/hashes/utils.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { createQbitcoinWallet, qbitcoinAddress, recoveryWords, type QbitcoinNetwork } from './crypto/qbitcoin';
@@ -94,17 +94,27 @@ export default function App() {
   </div>;
 
   return <div className="shell">
-    <header><span className="brand"><Wallet size={23} strokeWidth={2.2} aria-hidden="true" />QBIT Wallet</span></header>
-    <main>
+    <a href="#main" className="skip">Skip to content</a>
+    <header className="topbar"><div className="bar-inner">
+      <a className="brand" href="#main" aria-label="QBIT Wallet"><span className="mark" aria-hidden="true" />
+        <b>qbit</b><span className="brand-divider" /><span>Wallet</span></a>
+      <nav className="main-nav" aria-label="Qbitcoin services">
+        <a href="https://explorer.postquantumbtc.org/" target="_blank" rel="noopener noreferrer">Explorer</a>
+        <a href="#main" aria-current="page">Wallet</a>
+        <a href="https://swap.postquantumbtc.org/" target="_blank" rel="noopener noreferrer">Swap</a>
+      </nav>
+    </div></header>
+    <main id="main" className="wrap" tabIndex={-1}>
+      <section className={backup ? 'panel wallet-content' : 'hero wallet-start'}>
       {!backup ? <>
         <h1>Create a wallet</h1>
         <p className="intro">Get an address to receive QBIT.</p>
-        <button className="primary" onClick={create}>Create wallet <ArrowRight size={18} /></button>
+        <button className="solid wallet-primary" onClick={create}>Create wallet <ArrowRight size={18} /></button>
       </> : !balance ? <>
         <h1>Save your recovery words</h1>
         <p className="intro">Keep these 24 words in order somewhere private. Anyone with them can use your QBIT.</p>
         {words}
-        <button className="primary" disabled={busy} onClick={() => connect(network)}>{busy ? 'Preparing your address…' : 'I’ve saved my words'} {!busy && <ArrowRight size={18} />}</button>
+        <button className="solid wallet-primary" disabled={busy} onClick={() => connect(network)}>{busy ? 'Preparing your address…' : 'I’ve saved my words'} {!busy && <ArrowRight size={18} />}</button>
       </> : <>
         <h1>Your wallet</h1>
         <p className="intro">{networkLabel}</p>
@@ -125,6 +135,11 @@ export default function App() {
         </button>{showWords && words}</div>
       </>}
       {error && <p className="error" role="alert">{error}</p>}
+      </section>
     </main>
+    <footer className="foot"><div className="wrap foot-in">
+      <span className="foot-brand"><i className="mini-mark" aria-hidden="true" /> QBIT Wallet</span>
+      <a href="https://postquantumbtc.org/" target="_blank" rel="noopener noreferrer">Qbitcoin ↗</a>
+    </div></footer>
   </div>;
 }
