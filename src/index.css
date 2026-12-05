@@ -8,11 +8,10 @@ body { margin: 0; }
 main { max-width: 520px; margin: clamp(28px, 8vh, 86px) auto; padding: clamp(22px, 5vw, 40px); background: white; border: 1px solid #dce4dd; border-radius: 18px; }
 h1 { font-size: clamp(29px, 5vw, 38px); letter-spacing: -.045em; line-height: 1.12; font-weight: 670; }
 .intro, .note { color: #53645d; margin-top: 12px; line-height: 1.5; }
-.field, h2 { display: block; font-size: 15px; font-weight: 650; margin: 24px 0 8px; }
-select { width: 100%; background: white; border: 1px solid #acbab2; border-radius: 8px; padding: 11px; margin-top: 7px; color: #152b24; font: inherit; }
+h2 { display: block; font-size: 15px; font-weight: 650; margin: 24px 0 8px; }
 button { cursor: pointer; }
 button:disabled { cursor: wait; opacity: .65; }
-button:focus-visible, select:focus-visible { outline: 3px solid #398567; outline-offset: 3px; }
+button:focus-visible { outline: 3px solid #398567; outline-offset: 3px; }
 .primary, .secondary, .text-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; font-weight: 620; }
 .primary { width: 100%; padding: 13px 20px; border-radius: 9px; background: #18543b; color: white; margin-top: 22px; }
 .primary:hover { background: #11432e; }

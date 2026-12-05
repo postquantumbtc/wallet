@@ -4,7 +4,7 @@ import { bytesToHex } from '@noble/hashes/utils.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { createQbitcoinWallet, qbitcoinAddress, recoveryWords, type QbitcoinNetwork } from './crypto/qbitcoin';
 
-type Backup = { words: string; address: string; commitment: string };
+type Backup = { words: string; addresses: Record<QbitcoinNetwork, string>; commitment: string };
 type Balance = { confirmed_sat: number; pending_sat: number; immature_sat: number };
 
 function CopyButton({ value, label }: { value: string; label: string }) {
@@ -33,19 +33,22 @@ function amount(satoshis: number) {
 }
 
 export default function App() {
-  const [network, setNetwork] = useState<QbitcoinNetwork>('main');
+  const [network, setNetwork] = useState<QbitcoinNetwork>(() =>
+    new URLSearchParams(window.location.search).get('network') === 'chernobyl' ? 'chernobyl' : 'main');
   const [backup, setBackup] = useState<Backup | null>(null);
   const [balance, setBalance] = useState<Balance | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [showWords, setShowWords] = useState(false);
+  const [registered, setRegistered] = useState<Partial<Record<QbitcoinNetwork, boolean>>>({});
   const networkLabel = network === 'main' ? 'Mainnet' : 'Chernobyl testnet';
 
   function create() {
     setError('');
     try {
       const wallet = createQbitcoinWallet();
-      setBackup({ words: recoveryWords(wallet.seed), address: qbitcoinAddress(wallet.publicKey, network),
+      setBackup({ words: recoveryWords(wallet.seed),
+        addresses: { main: qbitcoinAddress(wallet.publicKey, 'main'), chernobyl: qbitcoinAddress(wallet.publicKey, 'chernobyl') },
         commitment: bytesToHex(sha256(wallet.publicKey)) });
       wallet.seed.fill(0);
       wallet.secretKey.fill(0);
@@ -54,13 +57,13 @@ export default function App() {
     }
   }
 
-  async function connect() {
+  async function connect(target: QbitcoinNetwork) {
     if (!backup || busy) return;
     setBusy(true);
     setError('');
     try {
-      const endpoint = `/api/v1/${network}/wallets`;
-      const response = balance
+      const endpoint = `/api/v1/${target}/wallets`;
+      const response = registered[target]
         ? await fetch(`${endpoint}/${backup.commitment}`, { cache: 'no-store' })
         : await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ commitment: backup.commitment }) });
@@ -69,10 +72,12 @@ export default function App() {
           'Could not reach the wallet service. Keep your words and try again.');
       }
       const result = await response.json();
-      if (result.address !== backup.address || result.network !== network || result.watch_only !== true ||
+      if (result.address !== backup.addresses[target] || result.network !== target || result.watch_only !== true ||
           ![result.confirmed_sat, result.pending_sat, result.immature_sat].every(n => Number.isSafeInteger(n) && n >= 0)) {
         throw new Error('Could not confirm your wallet details. Keep your words and try again.');
       }
+      setNetwork(target);
+      setRegistered(previous => ({ ...previous, [target]: true }));
       setBalance(result);
     } catch (cause) {
       setError(cause instanceof Error && cause.name === 'Error' ? cause.message : 'Connection interrupted. Please try again.');
@@ -94,29 +99,28 @@ export default function App() {
       {!backup ? <>
         <h1>Create a wallet</h1>
         <p className="intro">Get an address to receive QBIT.</p>
-        <label className="field">Network
-          <select value={network} onChange={e => setNetwork(e.target.value as QbitcoinNetwork)}>
-            <option value="main">Mainnet</option><option value="chernobyl">Chernobyl testnet</option>
-          </select>
-        </label>
         <button className="primary" onClick={create}>Create wallet <ArrowRight size={18} /></button>
       </> : !balance ? <>
         <h1>Save your recovery words</h1>
         <p className="intro">Keep these 24 words in order somewhere private. Anyone with them can use your QBIT.</p>
         {words}
-        <button className="primary" disabled={busy} onClick={connect}>{busy ? 'Preparing your address…' : 'I’ve saved my words'} {!busy && <ArrowRight size={18} />}</button>
+        <button className="primary" disabled={busy} onClick={() => connect(network)}>{busy ? 'Preparing your address…' : 'I’ve saved my words'} {!busy && <ArrowRight size={18} />}</button>
       </> : <>
         <h1>Your wallet</h1>
         <p className="intro">{networkLabel}</p>
         <div className="balance"><span>Balance</span><strong>{amount(balance.confirmed_sat)} <small>QBIT</small></strong>
           {balance.pending_sat > 0 && <span>Pending: {amount(balance.pending_sat)} QBIT</span>}
           {balance.immature_sat > 0 && <span>Mining rewards maturing: {amount(balance.immature_sat)} QBIT</span>}
-          <button className="text-button" onClick={connect} disabled={busy}><RefreshCw size={15} />{busy ? 'Refreshing…' : 'Refresh balance'}</button>
+          <button className="text-button" onClick={() => connect(network)} disabled={busy}><RefreshCw size={15} />{busy ? 'Refreshing…' : 'Refresh balance'}</button>
         </div>
         <h2>Receiving address</h2>
-        <p className="address">{backup.address}</p>
-        <CopyButton value={backup.address} label="Copy address" />
-        <div className="backup"><button className="text-button" aria-expanded={showWords} onClick={() => setShowWords(!showWords)}>
+        <p className="address">{backup.addresses[network]}</p>
+        <CopyButton key={network} value={backup.addresses[network]} label="Copy address" />
+        <div className="backup"><button className="text-button" disabled={busy}
+          onClick={() => connect(network === 'main' ? 'chernobyl' : 'main')}>
+          {network === 'main' ? 'View Chernobyl testnet' : 'Back to Mainnet'}
+        </button></div>
+        <div><button className="text-button" aria-expanded={showWords} onClick={() => setShowWords(!showWords)}>
           {showWords ? 'Hide recovery words' : 'Show recovery words'}
         </button>{showWords && words}</div>
       </>}
