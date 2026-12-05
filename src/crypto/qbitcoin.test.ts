@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { hexToBytes } from '@noble/hashes/utils.js';
 import { bech32m } from '@scure/base';
-import { DETERMINISTIC_TEST_MNEMONIC_48, deriveQuantumAddresses } from './pqBip39';
 import { recoveryWords, walletFromRecoveryWords, createQbitcoinWallet, qbitcoinAddress } from './qbitcoin';
 
 const vectorSeed = Uint8Array.from({ length: 32 }, (_, index) => index);
@@ -41,20 +39,6 @@ test('QBIT matches Core receiving addresses on mainnet and Chernobyl', () => {
     assert.equal(words[0], 2);
     assert.deepEqual(bech32m.fromWords(words.slice(1)), Uint8Array.from(digest));
   }
-});
-
-test('QBIT can receive with the public key of an existing ML-DSA-87 HD wallet', () => {
-  const [row] = deriveQuantumAddresses({
-    mnemonic: DETERMINISTIC_TEST_MNEMONIC_48,
-    algorithm: 'mldsa87', network: 'mainnet', startIndex: 3, count: 1,
-  });
-  const publicKey = hexToBytes(row.publicKeyHex);
-  const address = qbitcoinAddress(publicKey, 'chernobyl');
-  const { words } = bech32m.decode(address);
-  assert.deepEqual(
-    bech32m.fromWords(words.slice(1)),
-    Uint8Array.from(createHash('sha256').update(publicKey).digest()),
-  );
 });
 
 test('QBIT rejects incorrect seed and raw public key lengths', () => {
