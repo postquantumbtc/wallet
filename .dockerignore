@@ -1,0 +1,6 @@
+**
+!Dockerfile
+!server.py
+!dist/
+!dist/**
+**/.DS_Store
