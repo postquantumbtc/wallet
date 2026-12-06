@@ -16,13 +16,13 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent / "dist"
 GENESIS = {
-    "main": "00000000640d0c82c305402d11e5018add66a264e038d72f295e08e4049a2f7d",
-    "chernobyl": "000000003df68208bf350ff2c6ac634afc908138b28a1b730f8193a2e4f5bc50",
+    "main": "000000001ef6dd17b33c25c1cf163313ecdce3cc82e9ec2f6df9f6505eebf5cd",
+    "aden": "00000000ce19ddec44138d2b45c79c4c31a803ebda67dcc15cfaab1691ad0c68",
 }
 LOCKS = {network: threading.Lock() for network in GENESIS}
 RECENT = {network: deque() for network in GENESIS}
 MAX_WALLETS = int(os.environ.get("QBIT_MAX_WATCH_WALLETS", "256"))
-ROUTE = re.compile(r"/api/v1/(main|chernobyl)/wallets(?:/([a-f0-9]{64}))?")
+ROUTE = re.compile(r"/api/v1/(main|aden)/wallets(?:/([a-f0-9]{64}))?")
 SATOSHIS = Decimal(100_000_000)
 
 

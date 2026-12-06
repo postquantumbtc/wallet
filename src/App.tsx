@@ -67,7 +67,7 @@ function RecoveryCheck({ backup, busy, onBack, onVerified }: {
 
 export default function App() {
   const [network, setNetwork] = useState<QbitcoinNetwork>(() =>
-    new URLSearchParams(window.location.search).get('network') === 'chernobyl' ? 'chernobyl' : 'main');
+    new URLSearchParams(window.location.search).get('network') === 'aden' ? 'aden' : 'main');
   const [backup, setBackup] = useState<Backup | null>(null);
   const [balance, setBalance] = useState<Balance | null>(null);
   const [busy, setBusy] = useState(false);
@@ -78,7 +78,7 @@ export default function App() {
   const step = !backup ? 'create' : balance ? 'ready' : checking ? 'verify' : 'save';
   useEffect(() => { if (step !== 'create') heading.current?.focus(); }, [step]);
   const [registered, setRegistered] = useState<Partial<Record<QbitcoinNetwork, boolean>>>({});
-  const networkLabel = network === 'main' ? 'Mainnet' : 'Chernobyl testnet';
+  const networkLabel = network === 'main' ? 'Mainnet' : 'Aden testnet';
 
   function create() {
     setError('');
@@ -87,7 +87,7 @@ export default function App() {
       try {
         const words = recoveryWords(wallet.seed).split(' ');
         setBackup({ words, questions: makeRecoveryCheck(words),
-          addresses: { main: qbitcoinAddress(wallet.publicKey, 'main'), chernobyl: qbitcoinAddress(wallet.publicKey, 'chernobyl') },
+          addresses: { main: qbitcoinAddress(wallet.publicKey, 'main'), aden: qbitcoinAddress(wallet.publicKey, 'aden') },
           commitment: bytesToHex(sha256(wallet.publicKey)) });
       } finally {
         wallet.seed.fill(0);
@@ -173,8 +173,8 @@ export default function App() {
         <p className="address">{backup.addresses[network]}</p>
         <CopyButton key={network} value={backup.addresses[network]} label="Copy address" />
         <div className="backup"><button className="text-button" disabled={busy}
-          onClick={() => connect(network === 'main' ? 'chernobyl' : 'main')}>
-          {network === 'main' ? 'View Chernobyl testnet' : 'Back to Mainnet'}
+          onClick={() => connect(network === 'main' ? 'aden' : 'main')}>
+          {network === 'main' ? 'View Aden testnet' : 'Back to Mainnet'}
         </button></div>
         <div><button className="text-button" aria-expanded={showWords} onClick={() => setShowWords(!showWords)}>
           {showWords ? 'Hide recovery words' : 'Show recovery words'}

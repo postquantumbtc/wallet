@@ -5,7 +5,7 @@ import { entropyToMnemonic, mnemonicToEntropy } from '@scure/bip39';
 import { wordlist } from '@scure/bip39/wordlists/english.js';
 import { bech32m } from '@scure/base';
 
-export const QBITCOIN_HRP = { main: 'qbc', chernobyl: 'chernobyl' } as const;
+export const QBITCOIN_HRP = { main: 'qbc', aden: 'aden' } as const;
 export type QbitcoinNetwork = keyof typeof QBITCOIN_HRP;
 
 export interface QbitcoinWallet {
