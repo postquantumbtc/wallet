@@ -134,18 +134,7 @@ export default function App() {
     <CopyButton value={backup.words.join(' ')} label="Copy words" />
   </div>;
 
-  return <div className="shell">
-    <a href="#main" className="skip">Skip to content</a>
-    <header className="topbar"><div className="bar-inner">
-      <a className="brand" href="#main" aria-label="QBIT Wallet"><span className="mark" aria-hidden="true" />
-        <b>qbit</b><span className="brand-divider" /><span>Wallet</span></a>
-      <nav className="main-nav" aria-label="Qbitcoin services">
-        <a href="https://explorer.postquantumbtc.org/" target="_blank" rel="noopener noreferrer">Explorer</a>
-        <a href="#main" aria-current="page">Wallet</a>
-        <a href="https://swap.postquantumbtc.org/" target="_blank" rel="noopener noreferrer">Swap</a>
-      </nav>
-    </div></header>
-    <main id="main" className="wrap" tabIndex={-1}>
+  return <main id="main" className="wrap" tabIndex={-1}>
       <section className={backup ? 'panel wallet-content' : 'hero wallet-start'}>
       {!backup ? <>
         <h1>Create a wallet</h1>
@@ -182,10 +171,5 @@ export default function App() {
       </>}
       {error && <p className="error" role="alert">{error}</p>}
       </section>
-    </main>
-    <footer className="foot"><div className="wrap foot-in">
-      <span className="foot-brand"><i className="mini-mark" aria-hidden="true" /> QBIT Wallet</span>
-      <a href="https://postquantumbtc.org/" target="_blank" rel="noopener noreferrer">Qbitcoin ↗</a>
-    </div></footer>
-  </div>;
+  </main>;
 }
