@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, Copy, RefreshCw } from 'lucide-react';
 import { bytesToHex } from '@noble/hashes/utils.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { createQbitcoinWallet, qbitcoinAddress, recoveryWords, type QbitcoinNetwork } from './crypto/qbitcoin';
+import { answersMatch, makeRecoveryCheck, type WordQuestion } from './crypto/recovery-check';
 
-type Backup = { words: string; addresses: Record<QbitcoinNetwork, string>; commitment: string };
+type Backup = { words: string[]; questions: WordQuestion[]; addresses: Record<QbitcoinNetwork, string>; commitment: string };
 type Balance = { confirmed_sat: number; pending_sat: number; immature_sat: number };
 
 function CopyButton({ value, label }: { value: string; label: string }) {
@@ -32,6 +33,38 @@ function amount(satoshis: number) {
   return (satoshis / 100_000_000).toLocaleString('en-US', { maximumFractionDigits: 8 });
 }
 
+function RecoveryCheck({ backup, busy, onBack, onVerified }: {
+  backup: Backup; busy: boolean; onBack: () => void; onVerified: () => void;
+}) {
+  const [answers, setAnswers] = useState(() => backup.questions.map(() => ''));
+  const [incorrect, setIncorrect] = useState(false);
+  return <form className="recovery-check" onSubmit={event => {
+    event.preventDefault();
+    if (busy || answers.some(answer => !answer)) return;
+    if (answersMatch(backup.words, backup.questions, answers)) onVerified();
+    else setIncorrect(true);
+  }}>
+    {backup.questions.map(({ position, options }, i) => <fieldset key={position} disabled={busy}>
+      <legend>Word {position}</legend>
+      <div className="word-options">{options.map(word => <label key={word}>
+        <input type="radio" name={`word-${position}`} checked={answers[i] === word}
+          onChange={() => {
+            setAnswers(previous => previous.map((answer, j) => j === i ? word : answer));
+            setIncorrect(false);
+          }} />
+        <span>{word}</span>
+      </label>)}</div>
+    </fieldset>)}
+    {incorrect && <p className="error" role="alert">Those words don’t match. Check the numbers in your saved copy and try again.</p>}
+    <div className="check-actions">
+      <button type="button" className="secondary" onClick={onBack} disabled={busy}>Back to words</button>
+      <button type="submit" className="solid" disabled={busy || answers.some(answer => !answer)}>
+        {busy ? 'Preparing your address…' : 'Verify words'} {!busy && <ArrowRight size={18} />}
+      </button>
+    </div>
+  </form>;
+}
+
 export default function App() {
   const [network, setNetwork] = useState<QbitcoinNetwork>(() =>
     new URLSearchParams(window.location.search).get('network') === 'chernobyl' ? 'chernobyl' : 'main');
@@ -40,6 +73,10 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [showWords, setShowWords] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const step = !backup ? 'create' : balance ? 'ready' : checking ? 'verify' : 'save';
+  useEffect(() => { if (step !== 'create') heading.current?.focus(); }, [step]);
   const [registered, setRegistered] = useState<Partial<Record<QbitcoinNetwork, boolean>>>({});
   const networkLabel = network === 'main' ? 'Mainnet' : 'Chernobyl testnet';
 
@@ -47,11 +84,15 @@ export default function App() {
     setError('');
     try {
       const wallet = createQbitcoinWallet();
-      setBackup({ words: recoveryWords(wallet.seed),
-        addresses: { main: qbitcoinAddress(wallet.publicKey, 'main'), chernobyl: qbitcoinAddress(wallet.publicKey, 'chernobyl') },
-        commitment: bytesToHex(sha256(wallet.publicKey)) });
-      wallet.seed.fill(0);
-      wallet.secretKey.fill(0);
+      try {
+        const words = recoveryWords(wallet.seed).split(' ');
+        setBackup({ words, questions: makeRecoveryCheck(words),
+          addresses: { main: qbitcoinAddress(wallet.publicKey, 'main'), chernobyl: qbitcoinAddress(wallet.publicKey, 'chernobyl') },
+          commitment: bytesToHex(sha256(wallet.publicKey)) });
+      } finally {
+        wallet.seed.fill(0);
+        wallet.secretKey.fill(0);
+      }
     } catch {
       setError('Could not create a wallet on this device. Try a current browser using HTTPS.');
     }
@@ -88,9 +129,9 @@ export default function App() {
 
   const words = backup && <div className="word-group">
     <ol aria-label="Recovery words" className="words">
-      {backup.words.split(' ').map((word, i) => <li key={i}><span aria-hidden="true">{i + 1}</span>{word}</li>)}
+      {backup.words.map((word, i) => <li key={i}><span aria-hidden="true">{i + 1}</span>{word}</li>)}
     </ol>
-    <CopyButton value={backup.words} label="Copy words" />
+    <CopyButton value={backup.words.join(' ')} label="Copy words" />
   </div>;
 
   return <div className="shell">
@@ -110,13 +151,18 @@ export default function App() {
         <h1>Create a wallet</h1>
         <p className="intro">Get an address to receive QBIT.</p>
         <button className="solid wallet-primary" onClick={create}>Create wallet <ArrowRight size={18} /></button>
-      </> : !balance ? <>
-        <h1>Save your recovery words</h1>
+      </> : step === 'save' ? <>
+        <h1 ref={heading} tabIndex={-1}>Save your recovery words</h1>
         <p className="intro">Keep these 24 words in order somewhere private. Anyone with them can use your QBIT.</p>
         {words}
-        <button className="solid wallet-primary" disabled={busy} onClick={() => connect(network)}>{busy ? 'Preparing your address…' : 'I’ve saved my words'} {!busy && <ArrowRight size={18} />}</button>
+        <button className="solid wallet-primary" onClick={() => setChecking(true)}>I’ve saved my words <ArrowRight size={18} /></button>
+      </> : !balance ? <>
+        <h1 ref={heading} tabIndex={-1}>Verify your recovery words</h1>
+        <p className="intro">Use your saved copy to select the word at each position.</p>
+        <RecoveryCheck backup={backup} busy={busy} onVerified={() => connect(network)}
+          onBack={() => { setError(''); setChecking(false); }} />
       </> : <>
-        <h1>Your wallet</h1>
+        <h1 ref={heading} tabIndex={-1}>Your wallet</h1>
         <p className="intro">{networkLabel}</p>
         <div className="balance"><span>Balance</span><strong>{amount(balance.confirmed_sat)} <small>QBIT</small></strong>
           {balance.pending_sat > 0 && <span>Pending: {amount(balance.pending_sat)} QBIT</span>}

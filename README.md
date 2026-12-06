@@ -1,6 +1,8 @@
 # QBIT Wallet
 
-Select **Create wallet** and keep the 24 recovery words in order. Select **I’ve saved my words** to see your receiving address and balance. Mainnet opens first. **View Chernobyl testnet** shows the testnet address and balance for the same words. You can also start on [Chernobyl](https://wallet.postquantumbtc.org/?network=chernobyl). The page keeps the words in memory for the current session. [Live wallet](https://wallet.postquantumbtc.org/)
+Select **Create wallet** and save the 24 recovery words in order. Select **I’ve saved my words**, then use your copy to choose the words at three randomly selected positions. **Verify words** opens your receiving address and balance when all three match. **Back to words** shows the same phrase again. The words and your answers stay in your browser. [Live wallet](https://wallet.postquantumbtc.org/)
+
+Mainnet opens first. **View Chernobyl testnet** shows the testnet address and balance for the same words. You can also start on [Chernobyl](https://wallet.postquantumbtc.org/?network=chernobyl).
 
 ## Development
 
