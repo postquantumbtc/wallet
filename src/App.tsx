@@ -7,6 +7,7 @@ import { answersMatch, makeRecoveryCheck, type WordQuestion } from './crypto/rec
 
 type Backup = { words: string[]; questions: WordQuestion[]; addresses: Record<QbitcoinNetwork, string>; commitment: string };
 type Balance = { confirmed_sat: number; pending_sat: number; immature_sat: number };
+const networkNames: Record<QbitcoinNetwork, string> = { main: 'Mainnet', aden: 'Aden testnet' };
 
 function CopyButton({ value, label }: { value: string; label: string }) {
   const [result, setResult] = useState<'idle' | 'done' | 'blocked'>('idle');
@@ -78,7 +79,7 @@ export default function App() {
   const step = !backup ? 'create' : balance ? 'ready' : checking ? 'verify' : 'save';
   useEffect(() => { if (step !== 'create') heading.current?.focus(); }, [step]);
   const [registered, setRegistered] = useState<Partial<Record<QbitcoinNetwork, boolean>>>({});
-  const networkLabel = network === 'main' ? 'Mainnet' : 'Aden testnet';
+  const otherNetwork = network === 'main' ? 'aden' : 'main';
 
   function create() {
     setError('');
@@ -139,6 +140,14 @@ export default function App() {
       {!backup ? <>
         <h1>Create a wallet</h1>
         <p className="intro">Get an address to receive QBIT.</p>
+        <fieldset className="wallet-networks">
+          <legend>Network</legend>
+          {(['main', 'aden'] as const).map(option => <label key={option}>
+            <input type="radio" name="network" value={option} checked={network === option}
+              onChange={() => setNetwork(option)} />
+            {networkNames[option]}
+          </label>)}
+        </fieldset>
         <button className="solid wallet-primary" onClick={create}>Create wallet <ArrowRight size={18} /></button>
       </> : step === 'save' ? <>
         <h1 ref={heading} tabIndex={-1}>Save your recovery words</h1>
@@ -152,7 +161,7 @@ export default function App() {
           onBack={() => { setError(''); setChecking(false); }} />
       </> : <>
         <h1 ref={heading} tabIndex={-1}>Your wallet</h1>
-        <p className="intro">{networkLabel}</p>
+        <p className="intro">{networkNames[network]}</p>
         <div className="balance"><span>Balance</span><strong>{amount(balance.confirmed_sat)} <small>QBIT</small></strong>
           {balance.pending_sat > 0 && <span>Pending: {amount(balance.pending_sat)} QBIT</span>}
           {balance.immature_sat > 0 && <span>Mining rewards maturing: {amount(balance.immature_sat)} QBIT</span>}
@@ -161,9 +170,8 @@ export default function App() {
         <h2>Receiving address</h2>
         <p className="address">{backup.addresses[network]}</p>
         <CopyButton key={network} value={backup.addresses[network]} label="Copy address" />
-        <div className="backup"><button className="text-button" disabled={busy}
-          onClick={() => connect(network === 'main' ? 'aden' : 'main')}>
-          {network === 'main' ? 'View Aden testnet' : 'Back to Mainnet'}
+        <div className="backup"><button className="text-button" disabled={busy} onClick={() => connect(otherNetwork)}>
+          View {networkNames[otherNetwork]}
         </button></div>
         <div><button className="text-button" aria-expanded={showWords} onClick={() => setShowWords(!showWords)}>
           {showWords ? 'Hide recovery words' : 'Show recovery words'}

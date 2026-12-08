@@ -1,5 +1,9 @@
 .wallet-start, .wallet-content { width: min(100%, 650px); margin-inline: auto; }
 .wallet-start p { margin: 0 0 20px; }
+.wallet-networks { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 20px; padding: 0; border: 0; }
+.wallet-networks legend { padding: 0; font-weight: 650; }
+.wallet-networks label { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }
+.wallet-networks input { margin: 0; accent-color: var(--lime); }
 .wallet-content { padding: clamp(20px, 4vw, 34px); }
 .wallet-content h1 { margin: 0; font-size: clamp(25px, 3.2vw, 39px); line-height: 1.15; letter-spacing: -1.1px; font-weight: 650; }
 .wallet-content h2 { margin: 22px 0 7px; font-size: 17px; }
