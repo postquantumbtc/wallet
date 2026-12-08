@@ -83,8 +83,7 @@ export default function App() {
     <CopyButton value={backup.words.join(' ')} label="Copy words" />
   </div>;
 
-  return <main id="main" className="wrap" tabIndex={-1}>
-      <section className={backup ? 'panel wallet-content' : 'hero wallet-start'}>
+  return <section className={backup ? 'panel wallet-content' : 'hero wallet-start'}>
       {!backup ? <>
         <h1>Create a wallet</h1>
         <p className="intro">Get an address to receive QBIT.</p>
@@ -126,6 +125,5 @@ export default function App() {
         </button>{showWords && words}</div>
       </>}
       {error && <p className="error" role="alert">{error}</p>}
-      </section>
-  </main>;
+  </section>;
 }
