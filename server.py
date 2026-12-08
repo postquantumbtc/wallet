@@ -16,8 +16,8 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent / "dist"
 GENESIS = {
-    "main": "00004ab8e6840c366d7133e7ae63108fdc0e4509bb291567c6a660d8597e987b",
-    "aden": "0000f5cc13cce0e1e4151a3b6b3d147d82719c0ddce6b8eed45fa375726e70dd",
+    "main": "0000072e42966adef84443a521477bfa0113e1c6329d1248aef34836b37d7d10",
+    "aden": "0001480589d1675d1b28aca2f2e5e624d2b322f1609b177476ae1fae0794c0d6",
 }
 LOCKS = {network: threading.Lock() for network in GENESIS}
 RECENT = {network: deque() for network in GENESIS}
