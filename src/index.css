@@ -1,5 +1,6 @@
+.wallet-start, .wallet-content { width: min(100%, 650px); margin-inline: auto; }
 .wallet-start p { margin: 0 0 20px; }
-.wallet-content { max-width: 650px; padding: clamp(20px, 4vw, 34px); }
+.wallet-content { padding: clamp(20px, 4vw, 34px); }
 .wallet-content h1 { margin: 0; font-size: clamp(25px, 3.2vw, 39px); line-height: 1.15; letter-spacing: -1.1px; font-weight: 650; }
 .wallet-content h2 { margin: 22px 0 7px; font-size: 17px; }
 .wallet-content .intro, .note { color: var(--muted); line-height: 1.5; }
