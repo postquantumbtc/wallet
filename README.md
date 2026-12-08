@@ -1,5 +1,7 @@
 # QBIT Wallet
 
+[Qbitcoin Wallet for Mac](macos/README.md) runs a private local Core node on Mainnet or Aden. The desktop guide covers installation, passwords, recovery, payments and building the universal DMG.
+
 Choose **Mainnet** or **Aden testnet**, select **Create wallet**, and save the 24 recovery words in order. Select **I’ve saved my words**, then use your copy to choose the words at three randomly selected positions. **Verify words** opens your receiving address and balance on the chosen network when all three match. **Back to words** shows the same phrase again. The words and your answers stay in your browser. [Live wallet](https://wallet.postquantumbtc.org/)
 
 A Mainnet or Aden receiving address can collect mining rewards from block 2 onward. Block 1 pays the corresponding network reserve. Anyone with the supported Apple Neural Engine worker can mine to their address. [Core mining instructions](https://github.com/postquantumbtc/qbitcoin#mine-with-apple-neural-engine)
